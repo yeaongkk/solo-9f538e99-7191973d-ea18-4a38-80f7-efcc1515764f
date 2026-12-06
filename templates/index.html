@@ -166,16 +166,22 @@
           <label class="field">目的主机
             <select id="dstSel"></select>
           </label>
+          <label class="field batch-field" for="batchCount">每批帧数
+            <input id="batchCount" type="number" min="1" max="10000" step="1" value="1"
+                   inputmode="numeric" autocomplete="off" aria-describedby="sendHint" />
+          </label>
           <button class="btn primary big" id="btnSend" type="button">发送帧</button>
         </div>
-        <p class="hint" id="sendHint">规则：入端口学习源 MAC；目的命中有效表项则单播，未命中/表项失效只沿当前转发树泛洪；同一目标每帧最多收一次。</p>
+        <p class="hint" id="sendHint">规则：入端口学习源 MAC；目的命中有效表项则单播，未命中/表项失效只沿当前转发树泛洪；同一目标每帧最多收一次。帧数默认为 <b>1</b>（走原单帧 API）；填 <b>2～10000</b> 时整批按<b>批开始时的拓扑</b>连续执行并锁定其他操作，送达数、各线泛洪/单播计数与 MAC 表（含首次/最近学址帧号、学习与命中次数）与同状态逐帧发送完全一致；帧历史上限仍为 200，留存帧可展开路径与逐跳详情。</p>
+        <div id="batchResult" class="batch-result" hidden aria-live="polite"></div>
         <div class="guide">
-          <div class="guide-title">建议核对顺序（与 <code>scripts/verify_drill.py</code> 一致）</div>
+          <div class="guide-title">建议核对顺序（与 <code>scripts/verify_drill.py</code> / <code>scripts/verify_batch.py</code> 一致）</div>
           <ol>
             <li><b>先学地址</b>：依次发 H1→H3、H3→H1、H3→H5、H5→H3，让三台交换机学到表项（注意 S3 会经 L13 学到 H3）。</li>
             <li><b>断线</b>：拔下 <code>L12</code>（S1↔S2），树应从 {L12,L13} 变为 {L13,L23}，L23 由阻塞转为备用树边。</li>
             <li><b>路径未变</b>：发 H1→H5 —— 仍走 L13 单播，L23 泛洪计数不增加。</li>
             <li><b>需要改道</b>：发 H5→H3（旧表 H3→L13 指向仍转发的端口但已过时，首帧须经 L23 送达）、H1→H3、H3→H5（重新学习后走 L23 单播）。</li>
+            <li><b>批量核对</b>：同一对主机把“每批帧数”设为 100～10000 反复发（如断线后的 H5→H3、收敛后的 H3→H5，或双拔 L12/L13 分区时的 H1→H3），对照批量汇总与右侧计数/MAC 表；批量结果应与逐帧发送逐项相同，超过 200 帧后只有最近 200 帧保留明细。</li>
             <li><b>表项维护</b>：试“只删失效项”和“清空 MAC 表”，清空后再发 H2→H6 验证重新学习。</li>
             <li><b>接回</b>：恢复 L12，树回到 {L12,L13}，再发 H3→H5 / H5→H3 核对路径恢复。</li>
           </ol>

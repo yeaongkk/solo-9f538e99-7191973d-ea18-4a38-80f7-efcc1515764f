@@ -13,6 +13,13 @@
 断 L12 后 L13 仍在树上，但 S3 去 S2 的新首跳是 L23），该表项也不会被
 用于错误单播，首帧按未命中沿新树泛洪并送达，随后由源 MAC 学习重建表项。
 页面上可用“只删失效项”手动清除这些 stale 表项，或“清空 MAC 表”全清。
+
+批量发送（send_batch）：同一对主机一次连续发 1～10000 帧。整批在同一把
+状态锁内、按批开始时的拓扑连续执行，中途不可能穿插其他演练操作；每一帧
+都走与单帧 send_frame 完全相同的转发状态转移，因此计数/MAC 表/帧号与
+“同状态下逐帧发送”严格一致。帧历史仍为 deque(maxlen=200)：批量中只有
+最后 min(count, 200) 帧生成完整逐跳明细并入历史，更早的帧只做状态转移与
+计数、不生成事件明细，故明细生成次数有界，不随被淘汰的重复帧数增长。
 """
 
 from __future__ import annotations
@@ -26,6 +33,14 @@ from typing import Any, Deque, Dict, List, Optional, Set, Tuple
 
 from . import topology as topo
 from .tree import TreePlan, compute_tree, ROLE_ROOT, ROLE_DESIGNATED, ROLE_BLOCKING
+
+# ---------------------------------------------------------------------------
+# 批量发送常量
+# ---------------------------------------------------------------------------
+
+BATCH_MIN_FRAMES = 1
+BATCH_MAX_FRAMES = 10000
+HISTORY_MAXLEN = 200  # 与 Network.reset() 中 deque(maxlen=...) 保持一致
 
 # ---------------------------------------------------------------------------
 # 数据结构
@@ -122,6 +137,28 @@ class FrameRecord:
         }
 
 
+@dataclass
+class BatchResult:
+    """一次批量发送的汇总（链路计数为本批增量，不是累计值）。"""
+
+    src_host: str
+    dst_host: str
+    requested: int
+    executed: int
+    seq_start: int           # 本批第一帧的全局帧号
+    seq_end: int             # 本批最后一帧的全局帧号
+    delivered: int
+    undelivered: int
+    flood_link_copies: Dict[str, int]
+    unicast_link_copies: Dict[str, int]
+    full_detail_frames: int  # 本批生成完整逐跳明细并入历史的帧数（≤ 历史上限）
+    history_limit: int
+    elapsed_ms: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
 # ---------------------------------------------------------------------------
 # 网络状态
 # ---------------------------------------------------------------------------
@@ -143,7 +180,7 @@ class Network:
             self.link_stats: Dict[str, Dict[str, int]] = {
                 l.id: {"flood": 0, "unicast": 0, "total": 0} for l in topo.LINKS
             }
-            self.frames: Deque[FrameRecord] = deque(maxlen=200)
+            self.frames: Deque[FrameRecord] = deque(maxlen=HISTORY_MAXLEN)
             self.frame_seq = 0
             self.tree: TreePlan = compute_tree(self.link_up)
             self.total_sent = 0
@@ -302,83 +339,193 @@ class Network:
 
     # ----- 发帧模拟 --------------------------------------------------------
 
-    def send_frame(self, src_id: str, dst_id: str) -> FrameRecord:
-        with self._lock:
-            if src_id not in topo.HOST_BY_ID:
-                raise KeyError(src_id)
-            if dst_id not in topo.HOST_BY_ID:
-                raise KeyError(dst_id)
-            if src_id == dst_id:
-                raise ValueError("源主机与目的主机不能相同")
+    def _validate_host_pair(self, src_id: str, dst_id: str) -> None:
+        if src_id not in topo.HOST_BY_ID:
+            raise KeyError(src_id)
+        if dst_id not in topo.HOST_BY_ID:
+            raise KeyError(dst_id)
+        if src_id == dst_id:
+            raise ValueError("源主机与目的主机不能相同")
 
-            self.frame_seq += 1
-            seq = self.frame_seq
-            src = topo.HOST_BY_ID[src_id]
-            dst = topo.HOST_BY_ID[dst_id]
+    def send_frame(self, src_id: str, dst_id: str) -> FrameRecord:
+        """单帧发送（原 ``POST /api/frames`` 语义保持不变）。
+
+        生成完整逐跳明细，帧记录进入长度上限 HISTORY_MAXLEN 的历史 deque。
+        """
+        with self._lock:
+            self._validate_host_pair(src_id, dst_id)
+            rec = self._run_frame(src_id, dst_id, trace=True)
+            assert rec is not None
+            return rec
+
+    def send_batch(self, src_id: str, dst_id: str, count: Any) -> BatchResult:
+        """同一对主机连续发送 ``count`` 帧（1～10000）。
+
+        整批只获取一次 ``self._lock`` 并在整个执行期间持有：所有链路拔插、
+        MAC 维护、重置等操作都要获取同一把锁，因此本批严格按“批开始时”的
+        拓扑/树连续执行，中间不会穿插任何其他演练操作（HTTP 层的并发请求
+        只会在批结束后拿到锁）。
+
+        每一帧都调用同一个 :meth:`_run_frame` 状态机，转发决策、MAC 学习/
+        刷新、命中计数、链路计数与送达判定与逐帧调用 :meth:`send_frame`
+        完全相同；帧序号在同一 ``frame_seq`` 上连续分配。因此本批结束后的
+        送达数、各线 flood/unicast 累计计数、MAC 表（含 ``learned_frame`` /
+        ``last_frame`` / ``learn_count`` / ``hits``）与同状态下逐帧发送
+        ``count`` 次逐项一致——连通、换树改道、断线分区均如此。
+
+        历史上限沿用原 deque(maxlen=200)：批量中只有最后
+        ``min(count, 200)`` 帧以 ``trace=True`` 生成完整 FrameRecord 并追加
+        历史；其余注定被淘汰的帧以 ``trace=False`` 执行同一套状态转移但不
+        生成逐跳事件/回执明细。于是“完整逐跳明细生成次数”每批至多 200，
+        不随被淘汰的重复帧数（最多 9800）增加；而保留帧里每一跳后的
+        ``counter_after`` 仍是当时的链路累计计数，与逐帧发送留下的记录
+        逐字段一致。
+        """
+        with self._lock:
+            self._validate_host_pair(src_id, dst_id)
+            if isinstance(count, bool) or not isinstance(count, int):
+                raise ValueError("批量帧数 count 必须是 1～10000 的整数")
+            if not (BATCH_MIN_FRAMES <= count <= BATCH_MAX_FRAMES):
+                raise ValueError(
+                    f"批量帧数必须在 {BATCH_MIN_FRAMES}～{BATCH_MAX_FRAMES} 之间（收到 {count}）"
+                )
+
+            t0 = time.perf_counter()
+            stats_before = {lid: dict(s) for lid, s in self.link_stats.items()}
+            delivered_before = self.total_delivered
+            seq_start = self.frame_seq + 1
+
+            history_cap = self.frames.maxlen or HISTORY_MAXLEN
+            trace_n = min(count, history_cap)
+            quiet_n = count - trace_n
+
+            # 前 quiet_n 帧：完整转发状态转移，但不生成明细（不会进入历史）
+            for _ in range(quiet_n):
+                self._run_frame(src_id, dst_id, trace=False)
+            # 尾部 trace_n 帧：完整明细并追加历史——恰为逐帧发送后 deque
+            # 中应当留下的最后 trace_n 帧（count>=cap 时即最后 cap 帧）。
+            for _ in range(trace_n):
+                self._run_frame(src_id, dst_id, trace=True)
+
+            elapsed_ms = (time.perf_counter() - t0) * 1000.0
+            seq_end = self.frame_seq
+
+            flood_delta: Dict[str, int] = {}
+            unicast_delta: Dict[str, int] = {}
+            for lid, before in stats_before.items():
+                after = self.link_stats[lid]
+                df = after["flood"] - before["flood"]
+                du = after["unicast"] - before["unicast"]
+                if df:
+                    flood_delta[lid] = df
+                if du:
+                    unicast_delta[lid] = du
+
+            delivered = self.total_delivered - delivered_before
+            return BatchResult(
+                src_host=src_id,
+                dst_host=dst_id,
+                requested=count,
+                executed=count,
+                seq_start=seq_start,
+                seq_end=seq_end,
+                delivered=delivered,
+                undelivered=count - delivered,
+                flood_link_copies=flood_delta,
+                unicast_link_copies=unicast_delta,
+                full_detail_frames=trace_n,
+                history_limit=history_cap,
+                elapsed_ms=round(elapsed_ms, 3),
+            )
+
+    def _run_frame(
+        self, src_id: str, dst_id: str, *, trace: bool
+    ) -> Optional[FrameRecord]:
+        """执行一帧的完整转发模拟。调用方必须已持有 ``self._lock`` 且校验过主机。
+
+        ``trace=True``  ：构造完整 FrameRecord（逐跳事件/回执/路径/每帧副本
+                         计数），追加到帧历史并返回该记录；
+        ``trace=False``：执行完全相同的学习/查表/泛洪/单播/计数/送达状态
+                         转移，但不构造明细、不触碰历史 deque，返回 None。
+        """
+        self.frame_seq += 1
+        seq = self.frame_seq
+        src = topo.HOST_BY_ID[src_id]
+        dst = topo.HOST_BY_ID[dst_id]
+        src_mac = src.mac.upper()
+        dst_mac = dst.mac.upper()
+        self.total_sent += 1
+
+        rec: Optional[FrameRecord]
+        if trace:
             rec = FrameRecord(
                 seq=seq,
                 id=f"F{seq:04d}-{uuid.uuid4().hex[:6]}",
                 src_host=src_id,
                 dst_host=dst_id,
-                src_mac=src.mac.upper(),
-                dst_mac=dst.mac.upper(),
+                src_mac=src_mac,
+                dst_mac=dst_mac,
                 started_at=time.time(),
                 tree_links_at_send=sorted(self.tree.tree_links),
             )
-            self.total_sent += 1
+        else:
+            rec = None
 
-            host_received: Set[str] = set()
-            accepted_hosts: List[str] = []
-            # 防止同一 (交换机, 入端口) 副本被重复处理
-            processed: Set[Tuple[str, str]] = set()
+        host_received: Set[str] = set()
+        # 防止同一 (交换机, 入端口) 副本被重复处理
+        processed: Set[Tuple[str, str]] = set()
+        delivered_here = False
 
-            def log(ev: Dict[str, Any]) -> None:
-                ev["n"] = len(rec.events) + 1
-                rec.events.append(ev)
+        def log(ev: Dict[str, Any]) -> None:
+            if rec is None:
+                return
+            ev["n"] = len(rec.events) + 1
+            rec.events.append(ev)
 
-            def learn(sw_id: str, ingress_port: str) -> MacEntry:
-                table = self.mac_tables[sw_id]
-                mac = rec.src_mac
-                e = table.get(mac)
-                if e is None:
-                    e = MacEntry(mac=mac, port=ingress_port, learned_frame=seq, last_frame=seq)
-                    table[mac] = e
-                    log({
-                        "type": "learn",
-                        "switch": sw_id,
-                        "switch_name": topo.SWITCH_BY_ID[sw_id].name,
-                        "ingress_port": ingress_port,
-                        "ingress_label": topo.port_label(sw_id, ingress_port),
-                        "mac": mac,
-                        "action": f"学习源 MAC {mac} → 端口 {ingress_port}",
-                    })
-                else:
-                    changed = e.port != ingress_port
-                    e.port = ingress_port
-                    e.last_frame = seq
-                    e.learn_count += 1
-                    log({
-                        "type": "learn",
-                        "switch": sw_id,
-                        "switch_name": topo.SWITCH_BY_ID[sw_id].name,
-                        "ingress_port": ingress_port,
-                        "ingress_label": topo.port_label(sw_id, ingress_port),
-                        "mac": mac,
-                        "action": (
-                            f"刷新源 MAC {mac} → 端口 {ingress_port}"
-                            + ("（端口已更新，旧表项被覆盖）" if changed else "")
-                        ),
-                        "port_changed": changed,
-                    })
-                return e
+        def learn(sw_id: str, ingress_port: str) -> MacEntry:
+            table = self.mac_tables[sw_id]
+            e = table.get(src_mac)
+            if e is None:
+                e = MacEntry(mac=src_mac, port=ingress_port, learned_frame=seq, last_frame=seq)
+                table[src_mac] = e
+                log({
+                    "type": "learn",
+                    "switch": sw_id,
+                    "switch_name": topo.SWITCH_BY_ID[sw_id].name,
+                    "ingress_port": ingress_port,
+                    "ingress_label": topo.port_label(sw_id, ingress_port),
+                    "mac": src_mac,
+                    "action": f"学习源 MAC {src_mac} → 端口 {ingress_port}",
+                })
+            else:
+                changed = e.port != ingress_port
+                e.port = ingress_port
+                e.last_frame = seq
+                e.learn_count += 1
+                log({
+                    "type": "learn",
+                    "switch": sw_id,
+                    "switch_name": topo.SWITCH_BY_ID[sw_id].name,
+                    "ingress_port": ingress_port,
+                    "ingress_label": topo.port_label(sw_id, ingress_port),
+                    "mac": src_mac,
+                    "action": (
+                        f"刷新源 MAC {src_mac} → 端口 {ingress_port}"
+                        + ("（端口已更新，旧表项被覆盖）" if changed else "")
+                    ),
+                    "port_changed": changed,
+                })
+            return e
 
-            def deliver_host(host_id: str, chain: List[str]) -> None:
-                h = topo.HOST_BY_ID[host_id]
-                dup = host_id in host_received
-                host_received.add(host_id)
-                accepted = h.mac.upper() == rec.dst_mac
-                if accepted:
-                    accepted_hosts.append(host_id)
+        def deliver_host(host_id: str, chain: List[str]) -> None:
+            nonlocal delivered_here
+            h = topo.HOST_BY_ID[host_id]
+            dup = host_id in host_received
+            host_received.add(host_id)
+            accepted = h.mac.upper() == dst_mac
+            if accepted:
+                delivered_here = True
+                if rec is not None:
                     rec.accept_count += 1
                     rec.delivered = True
                     rec.routes.append({
@@ -388,6 +535,7 @@ class Network:
                         "chain": list(chain),
                         "chain_text": " → ".join(chain),
                     })
+            if rec is not None:
                 rec.receipts.append({
                     "host_id": host_id,
                     "host_name": h.name,
@@ -409,20 +557,21 @@ class Network:
                     "result": ("目的主机收帧" if accepted else "收到副本但目的 MAC 不符，网卡丢弃"),
                 })
 
-            def cross_link(lid: str, from_sw: str, kind: str, chain: List[str]) -> None:
-                """chain 末尾为当前（发出）交换机的可读名；本函数把链路与
-                对端交换机追加进副本路径后继续投递。"""
-                link = topo.LINK_BY_ID[lid]
-                to_sw = topo.other_end(link, from_sw)
-                if not self.link_up.get(lid, False):
-                    log({
-                        "type": "link_skip", "link": lid, "from": from_sw,
-                        "reason": "链路断开，无法发送",
-                    })
-                    return
-                stats = self.link_stats[lid]
-                stats[kind] += 1
-                stats["total"] += 1
+        def cross_link(lid: str, from_sw: str, kind: str, chain: List[str]) -> None:
+            """chain 末尾为当前（发出）交换机的可读名；本函数把链路与
+            对端交换机追加进副本路径后继续投递。"""
+            link = topo.LINK_BY_ID[lid]
+            to_sw = topo.other_end(link, from_sw)
+            if not self.link_up.get(lid, False):
+                log({
+                    "type": "link_skip", "link": lid, "from": from_sw,
+                    "reason": "链路断开，无法发送",
+                })
+                return
+            stats = self.link_stats[lid]
+            stats[kind] += 1
+            stats["total"] += 1
+            if rec is not None:
                 if kind == "flood":
                     rec.flood_link_copies[lid] = rec.flood_link_copies.get(lid, 0) + 1
                 else:
@@ -435,151 +584,152 @@ class Network:
                     "kind": kind,
                     "frame_seq": seq,
                 })
-                log({
-                    "type": "egress_link",
-                    "link": lid,
-                    "link_name": link.name,
-                    "from_switch": from_sw,
-                    "to_switch": to_sw,
-                    "kind": kind,
-                    "counter_after": dict(stats),
-                    "detail": (
-                        f"{'泛洪' if kind == 'flood' else '单播'}帧从 "
-                        f"{topo.SWITCH_BY_ID[from_sw].name} 经 {lid} 发往 "
-                        f"{topo.SWITCH_BY_ID[to_sw].name}；{lid} 泛洪计数 +1"
-                        if kind == "flood"
-                        else f"单播帧从 {topo.SWITCH_BY_ID[from_sw].name} 经 {lid} 发往 {topo.SWITCH_BY_ID[to_sw].name}"
-                    ),
-                })
-                next_chain = chain + [lid, topo.SWITCH_BY_ID[to_sw].name]
-                arrive(to_sw, lid, next_chain, kind)
+            log({
+                "type": "egress_link",
+                "link": lid,
+                "link_name": link.name,
+                "from_switch": from_sw,
+                "to_switch": to_sw,
+                "kind": kind,
+                "counter_after": dict(stats),
+                "detail": (
+                    f"{'泛洪' if kind == 'flood' else '单播'}帧从 "
+                    f"{topo.SWITCH_BY_ID[from_sw].name} 经 {lid} 发往 "
+                    f"{topo.SWITCH_BY_ID[to_sw].name}；{lid} 泛洪计数 +1"
+                    if kind == "flood"
+                    else f"单播帧从 {topo.SWITCH_BY_ID[from_sw].name} 经 {lid} 发往 {topo.SWITCH_BY_ID[to_sw].name}"
+                ),
+            })
+            next_chain = chain + [lid, topo.SWITCH_BY_ID[to_sw].name]
+            arrive(to_sw, lid, next_chain, kind)
 
-            def arrive(sw_id: str, ingress_port: str, chain: List[str], _via_kind: str) -> None:
-                guard_key = (sw_id, ingress_port)
-                if guard_key in processed:
-                    # 理论上树泛洪不会触发；触发说明出现环路，直接拦截并记录
-                    log({
-                        "type": "loop_guard",
-                        "switch": sw_id,
-                        "ingress_port": ingress_port,
-                        "action": "同一 (交换机,入端口) 副本重复到达，环路守卫丢弃",
-                    })
-                    return
-                processed.add(guard_key)
-
-                sw = topo.SWITCH_BY_ID[sw_id]
+        def arrive(sw_id: str, ingress_port: str, chain: List[str], _via_kind: str) -> None:
+            guard_key = (sw_id, ingress_port)
+            if guard_key in processed:
+                # 理论上树泛洪不会触发；触发说明出现环路，直接拦截并记录
                 log({
-                    "type": "switch_ingress",
+                    "type": "loop_guard",
                     "switch": sw_id,
-                    "switch_name": sw.name,
                     "ingress_port": ingress_port,
-                    "ingress_label": topo.port_label(sw_id, ingress_port),
-                    "chain_text": " → ".join(chain),
+                    "action": "同一 (交换机,入端口) 副本重复到达，环路守卫丢弃",
                 })
+                return
+            processed.add(guard_key)
 
-                # 1) 按入端口学习源 MAC
-                learn(sw_id, ingress_port)
+            sw = topo.SWITCH_BY_ID[sw_id]
+            log({
+                "type": "switch_ingress",
+                "switch": sw_id,
+                "switch_name": sw.name,
+                "ingress_port": ingress_port,
+                "ingress_label": topo.port_label(sw_id, ingress_port),
+                "chain_text": " → ".join(chain),
+            })
 
-                # 2) 查目的 MAC
-                entry = self.mac_tables[sw_id].get(rec.dst_mac)
-                if entry is not None:
-                    stale, reason = self.entry_staleness(sw_id, entry)
-                else:
-                    stale, reason = False, None
+            # 1) 按入端口学习源 MAC
+            learn(sw_id, ingress_port)
 
-                if entry is not None and not stale:
-                    # 命中且有效 -> 单播
-                    entry.hits += 1
-                    out_port = entry.port
-                    log({
-                        "type": "lookup",
-                        "switch": sw_id,
-                        "switch_name": sw.name,
-                        "dst_mac": rec.dst_mac,
-                        "hit": True,
-                        "stale": False,
-                        "egress_port": out_port,
-                        "egress_label": topo.port_label(sw_id, out_port),
-                        "decision": "命中有效表项 → 单播",
-                    })
-                    if out_port in topo.HOST_BY_ID:
-                        h = topo.HOST_BY_ID[out_port]
-                        if h.switch_id != sw_id:
-                            # 不应发生：表项有效性检查已覆盖
-                            log({"type": "error", "message": "单播出口主机不属于本机"})
-                            return
-                        deliver_host(out_port, chain + [h.name])
-                    else:
-                        cross_link(out_port, sw_id, "unicast", chain)
-                    return
+            # 2) 查目的 MAC
+            entry = self.mac_tables[sw_id].get(dst_mac)
+            if entry is not None:
+                stale, reason = self.entry_staleness(sw_id, entry)
+            else:
+                stale, reason = False, None
 
-                # 未命中，或命中但过期 -> 沿当前树泛洪
-                if entry is None:
-                    decision = "未命中 → 沿当前转发树泛洪"
-                    lookup_status = "miss"
-                    detail = f"MAC 表无 {rec.dst_mac} 表项"
-                else:
-                    decision = "旧表项已失效 → 不按旧端口单播，改沿当前转发树泛洪"
-                    lookup_status = "stale-hit"
-                    detail = reason or "表项失效"
+            if entry is not None and not stale:
+                # 命中且有效 -> 单播
+                entry.hits += 1
+                out_port = entry.port
                 log({
                     "type": "lookup",
                     "switch": sw_id,
                     "switch_name": sw.name,
-                    "dst_mac": rec.dst_mac,
-                    "hit": entry is not None,
-                    "stale": entry is not None and stale,
-                    "stale_reason": reason,
-                    "entry_port": entry.port if entry else None,
-                    "entry_port_label": (
-                        topo.port_label(sw_id, entry.port) if entry else None
-                    ),
-                    "lookup_status": lookup_status,
-                    "decision": decision,
-                    "detail": detail,
+                    "dst_mac": dst_mac,
+                    "hit": True,
+                    "stale": False,
+                    "egress_port": out_port,
+                    "egress_label": topo.port_label(sw_id, out_port),
+                    "decision": "命中有效表项 → 单播",
                 })
+                if out_port in topo.HOST_BY_ID:
+                    h = topo.HOST_BY_ID[out_port]
+                    if h.switch_id != sw_id:
+                        # 不应发生：表项有效性检查已覆盖
+                        log({"type": "error", "message": "单播出口主机不属于本机"})
+                        return
+                    deliver_host(out_port, chain + [h.name])
+                else:
+                    cross_link(out_port, sw_id, "unicast", chain)
+                return
 
-                # 泛洪出口：本机所有转发端口，除入端口
-                egress_ports: List[Tuple[str, str]] = []  # (port, kind-dest)
-                for h in topo.HOSTS_ON_SWITCH[sw_id]:
-                    if h.port == ingress_port:
-                        continue
-                    egress_ports.append((h.port, "host"))
-                for lid in self.tree.tree_ports_of(sw_id):
-                    if lid == ingress_port:
-                        continue
-                    egress_ports.append((lid, "link"))
+            # 未命中，或命中但过期 -> 沿当前树泛洪
+            if entry is None:
+                decision = "未命中 → 沿当前转发树泛洪"
+                lookup_status = "miss"
+                detail = f"MAC 表无 {dst_mac} 表项"
+            else:
+                decision = "旧表项已失效 → 不按旧端口单播，改沿当前转发树泛洪"
+                lookup_status = "stale-hit"
+                detail = reason or "表项失效"
+            log({
+                "type": "lookup",
+                "switch": sw_id,
+                "switch_name": sw.name,
+                "dst_mac": dst_mac,
+                "hit": entry is not None,
+                "stale": entry is not None and stale,
+                "stale_reason": reason,
+                "entry_port": entry.port if entry else None,
+                "entry_port_label": (
+                    topo.port_label(sw_id, entry.port) if entry else None
+                ),
+                "lookup_status": lookup_status,
+                "decision": decision,
+                "detail": detail,
+            })
 
-                log({
-                    "type": "flood",
-                    "switch": sw_id,
-                    "switch_name": sw.name,
-                    "egress_ports": [
-                        {
-                            "port": p,
-                            "label": topo.port_label(sw_id, p),
-                            "dest_kind": k,
-                        }
-                        for p, k in egress_ports
-                    ],
-                    "decision": f"泛洪副本数 {len(egress_ports)}（已排除入端口 {ingress_port}）",
-                })
+            # 泛洪出口：本机所有转发端口，除入端口
+            egress_ports: List[Tuple[str, str]] = []  # (port, kind-dest)
+            for h in topo.HOSTS_ON_SWITCH[sw_id]:
+                if h.port == ingress_port:
+                    continue
+                egress_ports.append((h.port, "host"))
+            for lid in self.tree.tree_ports_of(sw_id):
+                if lid == ingress_port:
+                    continue
+                egress_ports.append((lid, "link"))
 
-                for out_port, kind in egress_ports:
-                    if kind == "host":
-                        deliver_host(out_port, chain + [topo.HOST_BY_ID[out_port].name])
-                    else:
-                        cross_link(out_port, sw_id, "flood", chain)
+            log({
+                "type": "flood",
+                "switch": sw_id,
+                "switch_name": sw.name,
+                "egress_ports": [
+                    {
+                        "port": p,
+                        "label": topo.port_label(sw_id, p),
+                        "dest_kind": k,
+                    }
+                    for p, k in egress_ports
+                ],
+                "decision": f"泛洪副本数 {len(egress_ports)}（已排除入端口 {ingress_port}）",
+            })
 
-            # 源主机把帧注入其接入交换机（入端口 = 源主机端口）
-            src_sw = src.switch_id
-            arrive(
-                src_sw,
-                src.port,
-                [src.name, topo.SWITCH_BY_ID[src_sw].name],
-                "inject",
-            )
+            for out_port, kind in egress_ports:
+                if kind == "host":
+                    deliver_host(out_port, chain + [topo.HOST_BY_ID[out_port].name])
+                else:
+                    cross_link(out_port, sw_id, "flood", chain)
 
+        # 源主机把帧注入其接入交换机（入端口 = 源主机端口）
+        src_sw = src.switch_id
+        arrive(
+            src_sw,
+            src.port,
+            [src.name, topo.SWITCH_BY_ID[src_sw].name],
+            "inject",
+        )
+
+        if rec is not None:
             # 汇总守卫：目的主机必须恰好收一次
             dst_receipts = [r for r in rec.receipts if r["host_id"] == dst_id]
             rec.accept_count = sum(1 for r in dst_receipts if r["accepted"])
@@ -597,6 +747,11 @@ class Network:
                 f"{sum(rec.flood_link_copies.values())} 个"
             )
             return rec
+
+        # trace=False：不产出明细；送达总量按实际接受情况累计
+        if delivered_here:
+            self.total_delivered += 1
+        return None
 
     # ----- 快照 ------------------------------------------------------------
 
@@ -655,6 +810,7 @@ class Network:
                 for h in topo.HOSTS
             ]
 
+            frame_limit = max(1, min(int(frame_limit), HISTORY_MAXLEN))
             frames = [f.to_dict() for f in list(self.frames)[-frame_limit:]]
             frames.reverse()  # 最新在前
 
@@ -669,6 +825,7 @@ class Network:
                 "switches": switches_out,
                 "hosts": hosts_out,
                 "frames": frames,
+                "history_limit": HISTORY_MAXLEN,
                 "stats": {
                     "frames_sent": self.total_sent,
                     "frames_delivered": self.total_delivered,

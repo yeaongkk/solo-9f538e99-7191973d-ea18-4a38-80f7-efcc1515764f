@@ -1,0 +1,1034 @@
+{
+  "generated_at": "2026-12-06T01:18:39",
+  "mode": "in-process kernel dual-arm + live HTTP dual-arm",
+  "base_url": "http://127.0.0.1:8000",
+  "python": "3.11.2",
+  "summary": {
+    "total": 116,
+    "passed": 116,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=500 single=500"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=500 single=500"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 500, 'unicast': 0, 'total': 500}, 'L13': {'flood': 500, 'unicast': 0, 'total': 500}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}} single={'L12': {'flood': 500, 'unicast': 0, 'total': 500}, 'L13': {'flood': 500, 'unicast': 0, 'total': 500}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 500, \"hits\": 0, \"learn_count\": 500}}, \"SW2\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L12\", \"learned_frame\": 1, \"last_frame\": 500, \"hits\": 0, \"learn_count\": 500}}, \"SW3\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L13\", \"learned_frame\": 1, \"last_frame\": 500 single={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 500, \"hits\": 0, \"learn_count\": 500}}, \"SW2\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L12\", \"learned_frame\": 1, \"last_frame\": 500, \"hits\": 0, \"learn_count\": 500}}, \"SW3\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L13\", \"learned_frame\": 1, \"last_frame\": 500"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "200 vs 200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[301, 302]..[499, 500] single=[301, 302]..[499, 500]"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 批量汇总送达数=500",
+      "ok": true,
+      "detail": {
+        "src_host": "H1",
+        "dst_host": "H3",
+        "requested": 500,
+        "executed": 500,
+        "seq_start": 1,
+        "seq_end": 500,
+        "delivered": 500,
+        "undelivered": 0,
+        "flood_link_copies": {
+          "L12": 500,
+          "L13": 500
+        },
+        "unicast_link_copies": {},
+        "full_detail_frames": 200,
+        "history_limit": 200,
+        "elapsed_ms": 16.755
+      }
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 批量本批泛洪增量符合预期 {'L12': 500, 'L13': 500}",
+      "ok": true,
+      "detail": "got {'L12': 500, 'L13': 500}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 批量本批单播增量符合预期 {}",
+      "ok": true,
+      "detail": "got {}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-初始树空表同对反复 H1→H3 ×500（超历史上限）] 本批完整明细数=min(N,200)=200 且 FrameRecord 构造数相同",
+      "ok": true,
+      "detail": "detail=200 created=200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=124 single=124"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=124 single=124"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 2, 'unicast': 2, 'total': 4}, 'L13': {'flood': 122, 'unicast': 1, 'total': 123}, 'L23': {'flood': 120, 'unicast': 0, 'total': 120}} single={'L12': {'flood': 2, 'unicast': 2, 'total': 4}, 'L13': {'flood': 122, 'unicast': 1, 'total': 123}, 'L23': {'flood': 120, 'unicast': 0, 'total': 120}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 1, \"hits\": 1, \"learn_count\": 1}, \"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L12\", \"learned_frame\": 2, \"last_frame\": 3, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:05\": {\"mac\": \"AA:BB:CC:00:00:05\", \"port\": \"L13\", \"learned_frame\": 4, \"last_frame\": 124, \"hits\": 0, \"learn_count\" single={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 1, \"hits\": 1, \"learn_count\": 1}, \"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L12\", \"learned_frame\": 2, \"last_frame\": 3, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:05\": {\"mac\": \"AA:BB:CC:00:00:05\", \"port\": \"L13\", \"learned_frame\": 4, \"last_frame\": 124, \"hits\": 0, \"learn_count\""
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "124 vs 124"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[1, 2]..[123, 124] single=[1, 2]..[123, 124]"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 批量汇总送达数=120",
+      "ok": true,
+      "detail": {
+        "src_host": "H5",
+        "dst_host": "H3",
+        "requested": 120,
+        "executed": 120,
+        "seq_start": 5,
+        "seq_end": 124,
+        "delivered": 120,
+        "undelivered": 0,
+        "flood_link_copies": {
+          "L13": 120,
+          "L23": 120
+        },
+        "unicast_link_copies": {},
+        "full_detail_frames": 120,
+        "history_limit": 200,
+        "elapsed_ms": 7.279
+      }
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 批量本批泛洪增量符合预期 {'L13': 120, 'L23': 120}",
+      "ok": true,
+      "detail": "got {'L13': 120, 'L23': 120}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 批量本批单播增量符合预期 {}",
+      "ok": true,
+      "detail": "got {}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-断 L12 后 stale 陷阱同对 H5→H3 ×120] 本批完整明细数=min(N,200)=120 且 FrameRecord 构造数相同",
+      "ok": true,
+      "detail": "detail=120 created=120"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=307 single=307"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=307 single=307"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 2, 'unicast': 2, 'total': 4}, 'L13': {'flood': 4, 'unicast': 1, 'total': 5}, 'L23': {'flood': 2, 'unicast': 301, 'total': 303}} single={'L12': {'flood': 2, 'unicast': 2, 'total': 4}, 'L13': {'flood': 4, 'unicast': 1, 'total': 5}, 'L23': {'flood': 2, 'unicast': 301, 'total': 303}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 6, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L12\", \"learned_frame\": 2, \"last_frame\": 3, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:05\": {\"mac\": \"AA:BB:CC:00:00:05\", \"port\": \"L13\", \"learned_frame\": 4, \"last_frame\": 5, \"hits\": 0, \"learn_count\":  single={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 6, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L12\", \"learned_frame\": 2, \"last_frame\": 3, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:05\": {\"mac\": \"AA:BB:CC:00:00:05\", \"port\": \"L13\", \"learned_frame\": 4, \"last_frame\": 5, \"hits\": 0, \"learn_count\": "
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "200 vs 200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[108, 109]..[306, 307] single=[108, 109]..[306, 307]"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 批量汇总送达数=300",
+      "ok": true,
+      "detail": {
+        "src_host": "H3",
+        "dst_host": "H5",
+        "requested": 300,
+        "executed": 300,
+        "seq_start": 8,
+        "seq_end": 307,
+        "delivered": 300,
+        "undelivered": 0,
+        "flood_link_copies": {},
+        "unicast_link_copies": {
+          "L23": 300
+        },
+        "full_detail_frames": 200,
+        "history_limit": 200,
+        "elapsed_ms": 18.38
+      }
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 批量本批泛洪增量符合预期 {}",
+      "ok": true,
+      "detail": "got {}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 批量本批单播增量符合预期 {'L23': 300}",
+      "ok": true,
+      "detail": "got {'L23': 300}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[连通-改道收敛后纯单播 H3→H5 ×300] 本批完整明细数=min(N,200)=200 且 FrameRecord 构造数相同",
+      "ok": true,
+      "detail": "detail=200 created=200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=200 single=200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=0 single=0"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 0, 'unicast': 0, 'total': 0}, 'L13': {'flood': 0, 'unicast': 0, 'total': 0}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}} single={'L12': {'flood': 0, 'unicast': 0, 'total': 0}, 'L13': {'flood': 0, 'unicast': 0, 'total': 0}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 200, \"hits\": 0, \"learn_count\": 200}}, \"SW2\": {}, \"SW3\": {}} single={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 200, \"hits\": 0, \"learn_count\": 200}}, \"SW2\": {}, \"SW3\": {}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "200 vs 200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[1, 2]..[199, 200] single=[1, 2]..[199, 200]"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 批量汇总送达数=0",
+      "ok": true,
+      "detail": {
+        "src_host": "H1",
+        "dst_host": "H3",
+        "requested": 200,
+        "executed": 200,
+        "seq_start": 1,
+        "seq_end": 200,
+        "delivered": 0,
+        "undelivered": 200,
+        "flood_link_copies": {},
+        "unicast_link_copies": {},
+        "full_detail_frames": 200,
+        "history_limit": 200,
+        "elapsed_ms": 3.412
+      }
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 批量本批泛洪增量符合预期 {}",
+      "ok": true,
+      "detail": "got {}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 批量本批单播增量符合预期 {}",
+      "ok": true,
+      "detail": "got {}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）] 本批完整明细数=min(N,200)=200 且 FrameRecord 构造数相同",
+      "ok": true,
+      "detail": "detail=200 created=200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=250 single=250"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=250 single=250"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 0, 'unicast': 0, 'total': 0}, 'L13': {'flood': 0, 'unicast': 0, 'total': 0}, 'L23': {'flood': 250, 'unicast': 0, 'total': 250}} single={'L12': {'flood': 0, 'unicast': 0, 'total': 0}, 'L13': {'flood': 0, 'unicast': 0, 'total': 0}, 'L23': {'flood': 250, 'unicast': 0, 'total': 250}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {}, \"SW2\": {\"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"H3\", \"learned_frame\": 1, \"last_frame\": 250, \"hits\": 0, \"learn_count\": 250}}, \"SW3\": {\"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L23\", \"learned_frame\": 1, \"last_frame\": 250, \"hits\": 0, \"learn_count\": 250}}} single={\"SW1\": {}, \"SW2\": {\"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"H3\", \"learned_frame\": 1, \"last_frame\": 250, \"hits\": 0, \"learn_count\": 250}}, \"SW3\": {\"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L23\", \"learned_frame\": 1, \"last_frame\": 250, \"hits\": 0, \"learn_count\": 250}}}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "200 vs 200"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[51, 52]..[249, 250] single=[51, 52]..[249, 250]"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 批量汇总送达数=250",
+      "ok": true,
+      "detail": {
+        "src_host": "H3",
+        "dst_host": "H5",
+        "requested": 250,
+        "executed": 250,
+        "seq_start": 1,
+        "seq_end": 250,
+        "delivered": 250,
+        "undelivered": 0,
+        "flood_link_copies": {
+          "L23": 250
+        },
+        "unicast_link_copies": {},
+        "full_detail_frames": 200,
+        "history_limit": 200,
+        "elapsed_ms": 6.975
+      }
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 批量本批泛洪增量符合预期 {'L23': 250}",
+      "ok": true,
+      "detail": "got {'L23': 250}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 批量本批单播增量符合预期 {}",
+      "ok": true,
+      "detail": "got {}"
+    },
+    {
+      "phase": "A1. 进程内批量 vs 逐帧对照矩阵（连通 / 改道 / 分区）",
+      "name": "[分区-分量内 H3→H5 ×250（经 L23 泛洪）] 本批完整明细数=min(N,200)=200 且 FrameRecord 构造数相同",
+      "ok": true,
+      "detail": "detail=200 created=200"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=10000 single=10000"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=10000 single=10000"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 10000, 'unicast': 0, 'total': 10000}, 'L13': {'flood': 10000, 'unicast': 0, 'total': 10000}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}} single={'L12': {'flood': 10000, 'unicast': 0, 'total': 10000}, 'L13': {'flood': 10000, 'unicast': 0, 'total': 10000}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}}"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 10000, \"hits\": 0, \"learn_count\": 10000}}, \"SW2\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L12\", \"learned_frame\": 1, \"last_frame\": 10000, \"hits\": 0, \"learn_count\": 10000}}, \"SW3\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L13\", \"learned_frame\": 1, \"last_fra single={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 10000, \"hits\": 0, \"learn_count\": 10000}}, \"SW2\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L12\", \"learned_frame\": 1, \"last_frame\": 10000, \"hits\": 0, \"learn_count\": 10000}}, \"SW3\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"L13\", \"learned_frame\": 1, \"last_fra"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "200 vs 200"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批泛洪 H1→H3×10000] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[9801, 9802]..[9999, 10000] single=[9801, 9802]..[9999, 10000]"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批泛洪实际转发：L12 泛洪=10000、L13 泛洪=10000、L23=0（跨链路副本共 20000）",
+      "ok": true,
+      "detail": "{'L12': {'flood': 10000, 'unicast': 0, 'total': 10000}, 'L13': {'flood': 10000, 'unicast': 0, 'total': 10000}, 'L23': {'flood': 0, 'unicast': 0, 'total': 0}}"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批泛洪汇总增量与累计一致",
+      "ok": true,
+      "detail": {
+        "src_host": "H1",
+        "dst_host": "H3",
+        "requested": 10000,
+        "executed": 10000,
+        "seq_start": 1,
+        "seq_end": 10000,
+        "delivered": 10000,
+        "undelivered": 0,
+        "flood_link_copies": {
+          "L12": 10000,
+          "L13": 10000
+        },
+        "unicast_link_copies": {},
+        "full_detail_frames": 200,
+        "history_limit": 200,
+        "elapsed_ms": 218.575
+      }
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批泛洪后 deque 恰留 200 帧且为最后 200 帧号",
+      "ok": true,
+      "detail": "len=200 end=10000"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批泛洪构造的完整 FrameRecord 恰为 200（不随 9800 淘汰帧增长）",
+      "ok": true,
+      "detail": "created=200"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批泛洪内核耗时 < 5000ms",
+      "ok": true,
+      "detail": "218.575ms / wall 218.6ms"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] 已发帧总数两臂相同",
+      "ok": true,
+      "detail": "batch=10007 single=10007"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] 送达总数两臂相同",
+      "ok": true,
+      "detail": "batch=10007 single=10007"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] 各线 flood/unicast/total 累计计数相同",
+      "ok": true,
+      "detail": "batch={'L12': {'flood': 2, 'unicast': 2, 'total': 4}, 'L13': {'flood': 4, 'unicast': 1, 'total': 5}, 'L23': {'flood': 2, 'unicast': 10001, 'total': 10003}} single={'L12': {'flood': 2, 'unicast': 2, 'total': 4}, 'L13': {'flood': 4, 'unicast': 1, 'total': 5}, 'L23': {'flood': 2, 'unicast': 10001, 'total': 10003}}"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] MAC 表全字段相同（含首学/最近帧号、learn/hit 次数）",
+      "ok": true,
+      "detail": "batch={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 6, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L12\", \"learned_frame\": 2, \"last_frame\": 3, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:05\": {\"mac\": \"AA:BB:CC:00:00:05\", \"port\": \"L13\", \"learned_frame\": 4, \"last_frame\": 5, \"hits\": 0, \"learn_count\":  single={\"SW1\": {\"AA:BB:CC:00:00:01\": {\"mac\": \"AA:BB:CC:00:00:01\", \"port\": \"H1\", \"learned_frame\": 1, \"last_frame\": 6, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:03\": {\"mac\": \"AA:BB:CC:00:00:03\", \"port\": \"L12\", \"learned_frame\": 2, \"last_frame\": 3, \"hits\": 1, \"learn_count\": 2}, \"AA:BB:CC:00:00:05\": {\"mac\": \"AA:BB:CC:00:00:05\", \"port\": \"L13\", \"learned_frame\": 4, \"last_frame\": 5, \"hits\": 0, \"learn_count\": "
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] 留存帧数相同（历史上限 200）",
+      "ok": true,
+      "detail": "200 vs 200"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] 留存帧完整明细逐字段相同（事件/帧号/counter_after/回执/路径）",
+      "ok": true,
+      "detail": "批量臂与逐帧臂留存记录不一致"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "[长批单播 H3→H5×10000（收敛态）] 留存帧号序列相同且连续",
+      "ok": true,
+      "detail": "batch=[9808, 9809]..[10006, 10007] single=[9808, 9809]..[10006, 10007]"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批单播实际转发：本批 L23 单播增量=10000，累计 L23 unicast=10001",
+      "ok": true,
+      "detail": "rep={'L23': 10000} stats={'flood': 2, 'unicast': 10001, 'total': 10003}"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批单播送达 10000、MAC 命中累计正确（SW2/SW3 的 H5 表项各 +10000 命中）",
+      "ok": true,
+      "detail": "SW2 H5 hits=10001"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批单播后 SW3 的 H3 表项最近学址帧号=批末帧号、learn_count 精确（F3 首学 1 次 + 准备段 F9 改道重学 1 次 + 长批 10000 次刷新 = 10002）",
+      "ok": true,
+      "detail": "{'mac': 'AA:BB:CC:00:00:03', 'port': 'L23', 'learned_frame': 3, 'last_frame': 10007, 'hits': 1, 'learn_count': 10002}"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批单播构造的完整 FrameRecord 恰为 200",
+      "ok": true,
+      "detail": "created=200"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "末保留帧每跳后 counter_after 与最终链路累计计数对得上",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "倒数第 100 个留存帧的跳后计数不超过最终累计",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "phase": "A2. 长批 10000 帧：实际转发次数 / 历史上限 / 明细有界",
+      "name": "长批单播内核耗时 < 5000ms",
+      "ok": true,
+      "detail": "113.945ms / wall 114.0ms"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "live /healthz 正常",
+      "ok": true,
+      "detail": "{'ok': True, 'service': 'vlan-ring-drill', 'status': 'running'}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "live count=0 返回 400",
+      "ok": true,
+      "detail": "POST /api/frames/batch -> HTTP 400: {\"error\":\"批量帧数 count 必须在 1～10000 之间\"}\n"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "live count=10001 返回 400",
+      "ok": true,
+      "detail": "POST /api/frames/batch -> HTTP 400: {\"error\":\"批量帧数 count 必须在 1～10000 之间\"}\n"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "live 源目相同返回 400",
+      "ok": true,
+      "detail": "POST /api/frames/batch -> HTTP 400: {\"error\":\"源主机与目的主机不能相同\"}\n"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-连通空表 H1→H3 ×200] 树/链路状态一致",
+      "ok": true,
+      "detail": "['L12', 'L13'] vs ['L12', 'L13']"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-连通空表 H1→H3 ×200] 概览计数一致",
+      "ok": true,
+      "detail": "{'frames_delivered': 200, 'frames_sent': 200, 'frames_undelivered': 0, 'link_flood_total': 400, 'link_unicast_total': 0, 'mac_entries_total': 3, 'stale_entries': 0} vs {'frames_delivered': 200, 'frames_sent': 200, 'frames_undelivered': 0, 'link_flood_total': 400, 'link_unicast_total': 0, 'mac_entries_total': 3, 'stale_entries': 0}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-连通空表 H1→H3 ×200] MAC 表指纹一致（帧号/次数）",
+      "ok": true,
+      "detail": "[[\"SW1\", \"AA:BB:CC:00:00:01\", \"H1\", \"fresh\", 1, 200, 0, 200], [\"SW2\", \"AA:BB:CC:00:00:01\", \"L12\", \"fresh\", 1, 200, 0, 200], [\"SW3\", \"AA:BB:CC:00:00:01\", \"L13\", \"fresh\", 1, 200, 0, 200]] vs [[\"SW1\", \"AA:BB:CC:00:00:01\", \"H1\", \"fresh\", 1, 200, 0, 200], [\"SW2\", \"AA:BB:CC:00:00:01\", \"L12\", \"fresh\", 1, 200, 0, 200], [\"SW3\", \"AA:BB:CC:00:00:01\", \"L13\", \"fresh\", 1, 200, 0, 200]]"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-连通空表 H1→H3 ×200] 快照留存帧完整明细一致（含 counter_after）",
+      "ok": true,
+      "detail": "HTTP 双臂帧明细不一致"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-连通空表 H1→H3 ×200] 批量汇总增量 == 快照前后计数差",
+      "ok": true,
+      "detail": "batch={'L12': 200, 'L13': 200}/{} state_delta={'L12': 200, 'L13': 200}/{}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-连通空表 H1→H3 ×200] 批量送达数 == 概览送达增量",
+      "ok": true,
+      "detail": "batch=200 delta=200"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-断 L12 stale H5→H3 ×120] 树/链路状态一致",
+      "ok": true,
+      "detail": "['L13', 'L23'] vs ['L13', 'L23']"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-断 L12 stale H5→H3 ×120] 概览计数一致",
+      "ok": true,
+      "detail": "{'frames_delivered': 124, 'frames_sent': 124, 'frames_undelivered': 0, 'link_flood_total': 244, 'link_unicast_total': 3, 'mac_entries_total': 9, 'stale_entries': 3} vs {'frames_delivered': 124, 'frames_sent': 124, 'frames_undelivered': 0, 'link_flood_total': 244, 'link_unicast_total': 3, 'mac_entries_total': 9, 'stale_entries': 3}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-断 L12 stale H5→H3 ×120] MAC 表指纹一致（帧号/次数）",
+      "ok": true,
+      "detail": "[[\"SW1\", \"AA:BB:CC:00:00:01\", \"H1\", \"fresh\", 1, 1, 1, 1], [\"SW1\", \"AA:BB:CC:00:00:03\", \"L12\", \"stale\", 2, 3, 1, 2], [\"SW1\", \"AA:BB:CC:00:00:05\", \"L13\", \"fresh\", 4, 124, 0, 121], [\"SW2\", \"AA:BB:CC:00:00:01\", \"L12\", \"stale\", 1, 1, 1, 1], [\"SW2\", \"AA:BB:CC:00:00:03\", \"H3\", \"fresh\", 2, 3, 121, 2], [\"SW2\", \"AA:BB:CC:00:00:05\", \"L23\", \"fresh\", 4, 124, 0, 121], [\"SW3\", \"AA:BB:CC:00:00:01\", \"L13\", \"fresh\", 1, 1, 0, 1], [\"SW3\", \"AA:BB:CC:00:00:03\", \"L13\", \"stale\", 3, 3, 1, 1], [\"SW3\", \"AA:BB:CC:00:00:05\" vs [[\"SW1\", \"AA:BB:CC:00:00:01\", \"H1\", \"fresh\", 1, 1, 1, 1], [\"SW1\", \"AA:BB:CC:00:00:03\", \"L12\", \"stale\", 2, 3, 1, 2], [\"SW1\", \"AA:BB:CC:00:00:05\", \"L13\", \"fresh\", 4, 124, 0, 121], [\"SW2\", \"AA:BB:CC:00:00:01\", \"L12\", \"stale\", 1, 1, 1, 1], [\"SW2\", \"AA:BB:CC:00:00:03\", \"H3\", \"fresh\", 2, 3, 121, 2], [\"SW2\", \"AA:BB:CC:00:00:05\", \"L23\", \"fresh\", 4, 124, 0, 121], [\"SW3\", \"AA:BB:CC:00:00:01\", \"L13\", \"fresh\", 1, 1, 0, 1], [\"SW3\", \"AA:BB:CC:00:00:03\", \"L13\", \"stale\", 3, 3, 1, 1], [\"SW3\", \"AA:BB:CC:00:00:05\""
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-断 L12 stale H5→H3 ×120] 快照留存帧完整明细一致（含 counter_after）",
+      "ok": true,
+      "detail": "HTTP 双臂帧明细不一致"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-断 L12 stale H5→H3 ×120] 批量汇总增量 == 快照前后计数差",
+      "ok": true,
+      "detail": "batch={'L13': 120, 'L23': 120}/{} state_delta={'L13': 120, 'L23': 120}/{}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-断 L12 stale H5→H3 ×120] 批量送达数 == 概览送达增量",
+      "ok": true,
+      "detail": "batch=120 delta=120"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区跨分量 H1→H3 ×120] 树/链路状态一致",
+      "ok": true,
+      "detail": "['L23'] vs ['L23']"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区跨分量 H1→H3 ×120] 概览计数一致",
+      "ok": true,
+      "detail": "{'frames_delivered': 0, 'frames_sent': 120, 'frames_undelivered': 120, 'link_flood_total': 0, 'link_unicast_total': 0, 'mac_entries_total': 1, 'stale_entries': 0} vs {'frames_delivered': 0, 'frames_sent': 120, 'frames_undelivered': 120, 'link_flood_total': 0, 'link_unicast_total': 0, 'mac_entries_total': 1, 'stale_entries': 0}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区跨分量 H1→H3 ×120] MAC 表指纹一致（帧号/次数）",
+      "ok": true,
+      "detail": "[[\"SW1\", \"AA:BB:CC:00:00:01\", \"H1\", \"fresh\", 1, 120, 0, 120]] vs [[\"SW1\", \"AA:BB:CC:00:00:01\", \"H1\", \"fresh\", 1, 120, 0, 120]]"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区跨分量 H1→H3 ×120] 快照留存帧完整明细一致（含 counter_after）",
+      "ok": true,
+      "detail": "HTTP 双臂帧明细不一致"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区跨分量 H1→H3 ×120] 批量汇总增量 == 快照前后计数差",
+      "ok": true,
+      "detail": "batch={}/{} state_delta={}/{}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区跨分量 H1→H3 ×120] 批量送达数 == 概览送达增量",
+      "ok": true,
+      "detail": "batch=0 delta=0"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区分量内 H3→H5 ×200] 树/链路状态一致",
+      "ok": true,
+      "detail": "['L23'] vs ['L23']"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区分量内 H3→H5 ×200] 概览计数一致",
+      "ok": true,
+      "detail": "{'frames_delivered': 200, 'frames_sent': 200, 'frames_undelivered': 0, 'link_flood_total': 200, 'link_unicast_total': 0, 'mac_entries_total': 2, 'stale_entries': 0} vs {'frames_delivered': 200, 'frames_sent': 200, 'frames_undelivered': 0, 'link_flood_total': 200, 'link_unicast_total': 0, 'mac_entries_total': 2, 'stale_entries': 0}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区分量内 H3→H5 ×200] MAC 表指纹一致（帧号/次数）",
+      "ok": true,
+      "detail": "[[\"SW2\", \"AA:BB:CC:00:00:03\", \"H3\", \"fresh\", 1, 200, 0, 200], [\"SW3\", \"AA:BB:CC:00:00:03\", \"L23\", \"fresh\", 1, 200, 0, 200]] vs [[\"SW2\", \"AA:BB:CC:00:00:03\", \"H3\", \"fresh\", 1, 200, 0, 200], [\"SW3\", \"AA:BB:CC:00:00:03\", \"L23\", \"fresh\", 1, 200, 0, 200]]"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区分量内 H3→H5 ×200] 快照留存帧完整明细一致（含 counter_after）",
+      "ok": true,
+      "detail": "HTTP 双臂帧明细不一致"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区分量内 H3→H5 ×200] 批量汇总增量 == 快照前后计数差",
+      "ok": true,
+      "detail": "batch={'L23': 200}/{} state_delta={'L23': 200}/{}"
+    },
+    {
+      "phase": "B. Live HTTP 双臂对照（http://127.0.0.1:8000）",
+      "name": "[HTTP-分区分量内 H3→H5 ×200] 批量送达数 == 概览送达增量",
+      "ok": true,
+      "detail": "batch=200 delta=200"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 长批响应 ok 且 requested=10000",
+      "ok": true,
+      "detail": "{'delivered': 10000, 'dst_host': 'H5', 'elapsed_ms': 132.063, 'executed': 10000, 'flood_link_copies': {}, 'full_detail_frames': 200, 'history_limit': 200, 'requested': 10000, 'seq_end': 10007, 'seq_start': 8, 'src_host': 'H3', 'undelivered': 0, 'unicast_link_copies': {'L23': 10000}}"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 长批送达 10000",
+      "ok": true,
+      "detail": "{'delivered': 10000, 'dst_host': 'H5', 'elapsed_ms': 132.063, 'executed': 10000, 'flood_link_copies': {}, 'full_detail_frames': 200, 'history_limit': 200, 'requested': 10000, 'seq_end': 10007, 'seq_start': 8, 'src_host': 'H3', 'undelivered': 0, 'unicast_link_copies': {'L23': 10000}}"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 长批实际转发：L23 单播增量 10000，累计 10001",
+      "ok": true,
+      "detail": "batch={'L23': 10000} final=10001 pre=1"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 长批后快照保留 200 条完整帧（frame_limit=200）",
+      "ok": true,
+      "detail": "len=200"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 留存帧号为批末连续 200 个（最新在前）",
+      "ok": true,
+      "detail": "first=10007 last=9808 end=10007"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 最新帧 L23 跳后累计计数与最终计数一致",
+      "ok": true,
+      "detail": "counter_after 对不上"
+    },
+    {
+      "phase": "B2. Live 长批 10000 帧实际转发次数（部署服务）",
+      "name": "live 长批 HTTP 往返（含 200 帧快照序列化）< 15s",
+      "ok": true,
+      "detail": "wall=140ms kernel=132.063ms"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "连通-初始树空表同对反复 H1→H3 ×500（超历史上限）",
+      "n": 500,
+      "seq_start": 1,
+      "seq_end": 500,
+      "delivered": 500,
+      "undelivered": 0,
+      "flood_delta": {
+        "L12": 500,
+        "L13": 500
+      },
+      "unicast_delta": {},
+      "detail_frames": 200,
+      "elapsed_ms": 16.755
+    },
+    {
+      "name": "连通-断 L12 后 stale 陷阱同对 H5→H3 ×120",
+      "n": 120,
+      "seq_start": 5,
+      "seq_end": 124,
+      "delivered": 120,
+      "undelivered": 0,
+      "flood_delta": {
+        "L13": 120,
+        "L23": 120
+      },
+      "unicast_delta": {},
+      "detail_frames": 120,
+      "elapsed_ms": 7.279
+    },
+    {
+      "name": "连通-改道收敛后纯单播 H3→H5 ×300",
+      "n": 300,
+      "seq_start": 8,
+      "seq_end": 307,
+      "delivered": 300,
+      "undelivered": 0,
+      "flood_delta": {},
+      "unicast_delta": {
+        "L23": 300
+      },
+      "detail_frames": 200,
+      "elapsed_ms": 18.38
+    },
+    {
+      "name": "分区-双拔 L12/L13 跨分量 H1→H3 ×200（不可达）",
+      "n": 200,
+      "seq_start": 1,
+      "seq_end": 200,
+      "delivered": 0,
+      "undelivered": 200,
+      "flood_delta": {},
+      "unicast_delta": {},
+      "detail_frames": 200,
+      "elapsed_ms": 3.412
+    },
+    {
+      "name": "分区-分量内 H3→H5 ×250（经 L23 泛洪）",
+      "n": 250,
+      "seq_start": 1,
+      "seq_end": 250,
+      "delivered": 250,
+      "undelivered": 0,
+      "flood_delta": {
+        "L23": 250
+      },
+      "unicast_delta": {},
+      "detail_frames": 200,
+      "elapsed_ms": 6.975
+    }
+  ],
+  "long_batches": [
+    {
+      "kind": "flood-H1-H3",
+      "n": 10000,
+      "elapsed_ms": 218.575,
+      "wall_ms": 218.6,
+      "records_created": 200,
+      "link_stats": {
+        "L12": {
+          "flood": 10000,
+          "unicast": 0,
+          "total": 10000
+        },
+        "L13": {
+          "flood": 10000,
+          "unicast": 0,
+          "total": 10000
+        },
+        "L23": {
+          "flood": 0,
+          "unicast": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "kind": "unicast-H3-H5",
+      "n": 10000,
+      "elapsed_ms": 113.945,
+      "wall_ms": 114.0,
+      "records_created": 200,
+      "link_stats": {
+        "L12": {
+          "flood": 2,
+          "unicast": 2,
+          "total": 4
+        },
+        "L13": {
+          "flood": 4,
+          "unicast": 1,
+          "total": 5
+        },
+        "L23": {
+          "flood": 2,
+          "unicast": 10001,
+          "total": 10003
+        }
+      }
+    }
+  ],
+  "live": {
+    "live_scenarios": [
+      {
+        "name": "HTTP-连通空表 H1→H3 ×200",
+        "batch": {
+          "delivered": 200,
+          "dst_host": "H3",
+          "elapsed_ms": 22.374,
+          "executed": 200,
+          "flood_link_copies": {
+            "L12": 200,
+            "L13": 200
+          },
+          "full_detail_frames": 200,
+          "history_limit": 200,
+          "requested": 200,
+          "seq_end": 200,
+          "seq_start": 1,
+          "src_host": "H1",
+          "undelivered": 0,
+          "unicast_link_copies": {}
+        }
+      },
+      {
+        "name": "HTTP-断 L12 stale H5→H3 ×120",
+        "batch": {
+          "delivered": 120,
+          "dst_host": "H3",
+          "elapsed_ms": 5.876,
+          "executed": 120,
+          "flood_link_copies": {
+            "L13": 120,
+            "L23": 120
+          },
+          "full_detail_frames": 120,
+          "history_limit": 200,
+          "requested": 120,
+          "seq_end": 124,
+          "seq_start": 5,
+          "src_host": "H5",
+          "undelivered": 0,
+          "unicast_link_copies": {}
+        }
+      },
+      {
+        "name": "HTTP-分区跨分量 H1→H3 ×120",
+        "batch": {
+          "delivered": 0,
+          "dst_host": "H3",
+          "elapsed_ms": 5.641,
+          "executed": 120,
+          "flood_link_copies": {},
+          "full_detail_frames": 120,
+          "history_limit": 200,
+          "requested": 120,
+          "seq_end": 120,
+          "seq_start": 1,
+          "src_host": "H1",
+          "undelivered": 120,
+          "unicast_link_copies": {}
+        }
+      },
+      {
+        "name": "HTTP-分区分量内 H3→H5 ×200",
+        "batch": {
+          "delivered": 200,
+          "dst_host": "H5",
+          "elapsed_ms": 20.841,
+          "executed": 200,
+          "flood_link_copies": {
+            "L23": 200
+          },
+          "full_detail_frames": 200,
+          "history_limit": 200,
+          "requested": 200,
+          "seq_end": 200,
+          "seq_start": 1,
+          "src_host": "H3",
+          "undelivered": 0,
+          "unicast_link_copies": {}
+        }
+      },
+      {
+        "name": "HTTP-长批单播 H3→H5 ×10000",
+        "batch": {
+          "delivered": 10000,
+          "dst_host": "H5",
+          "elapsed_ms": 132.063,
+          "executed": 10000,
+          "flood_link_copies": {},
+          "full_detail_frames": 200,
+          "history_limit": 200,
+          "requested": 10000,
+          "seq_end": 10007,
+          "seq_start": 8,
+          "src_host": "H3",
+          "undelivered": 0,
+          "unicast_link_copies": {
+            "L23": 10000
+          }
+        },
+        "wall_ms": 140.1
+      }
+    ],
+    "long_wall_ms": 140.1
+  }
+}

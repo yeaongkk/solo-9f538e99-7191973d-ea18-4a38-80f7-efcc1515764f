@@ -8,6 +8,9 @@ const ROLE_CN = {
   ACCESS: "接入",
 };
 
+const BATCH_MIN = 1;
+const BATCH_MAX = 10000;
+
 const state = {
   snap: null,
   selected: { src: "H1", dst: "H3" },
@@ -16,6 +19,7 @@ const state = {
   openTraces: new Set(), // 展开事件明细的帧 id
   activeFrameId: null,
   busy: false,
+  lastBatch: null,       // 最近一次批量发送汇总（/api/frames/batch 的 batch）
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -91,7 +95,68 @@ function renderAll() {
   renderMacPanels(s);
   renderFrameList(s);
   renderHostSelection();
+  renderBatchResult();
   applyFrameHighlight();
+}
+
+/* ---------------- 批量发送结果横幅 ---------------- */
+
+function readBatchCount() {
+  const el = $("#batchCount");
+  const raw = (el.value || "").trim();
+  if (raw === "") return { ok: false, reason: `请填写每批帧数（${BATCH_MIN}～${BATCH_MAX}，默认 1）` };
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < BATCH_MIN || n > BATCH_MAX) {
+    return { ok: false, reason: `每批帧数必须是 ${BATCH_MIN}～${BATCH_MAX} 之间的整数` };
+  }
+  return { ok: true, value: n };
+}
+
+function sendButtonLabel() {
+  const bc = readBatchCount();
+  if (bc.ok && bc.value > 1) return `批量发送 ${bc.value} 帧`;
+  return "发送帧";
+}
+
+function batchToastText(b) {
+  const head = `批量 ${b.requested} 帧 ${b.src_host}→${b.dst_host} 完成：送达 ${b.delivered}`
+    + (b.undelivered ? `，未送达 ${b.undelivered}（目标可能分区不可达）` : "，目标均收 1 次");
+  const deltas = [];
+  Object.entries(b.flood_link_copies).forEach(([lid, n]) => deltas.push(`${lid} 泛洪 +${n}`));
+  Object.entries(b.unicast_link_copies).forEach(([lid, n]) => deltas.push(`${lid} 单播 +${n}`));
+  const tail = deltas.length ? `；本批链路增量 ${deltas.join("、")}` : "；本批无互联线副本";
+  return `${head}${tail}；完整明细 ${b.full_detail_frames} 帧；用时 ${b.elapsed_ms} ms`;
+}
+
+function renderBatchResult() {
+  const el = $("#batchResult");
+  if (!el) return;
+  const b = state.lastBatch;
+  if (!b) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const deltaChips = ["L12", "L13", "L23"].map((lid) => {
+    const f = b.flood_link_copies[lid] || 0;
+    const u = b.unicast_link_copies[lid] || 0;
+    return `<span class="batch-delta${f || u ? " has-data" : ""}"><b>${lid}</b> 泛洪 +${f} · 单播 +${u}</span>`;
+  }).join("");
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="br-head">
+      <span class="br-title">最近一批：${escapeHtml(b.src_host)} → ${escapeHtml(b.dst_host)} × ${b.requested} 帧</span>
+      <span class="br-seq">帧号 #${b.seq_start}–#${b.seq_end}</span>
+    </div>
+    <div class="br-stats">
+      <span class="br-chip ok">送达 ${b.delivered}</span>
+      <span class="br-chip ${b.undelivered ? "bad" : "ok"}">未送达 ${b.undelivered}</span>
+      <span class="br-chip">完整逐跳明细 ${b.full_detail_frames} 帧（历史上限 ${b.history_limit}）</span>
+      <span class="br-chip">内核耗时 ${b.elapsed_ms} ms</span>
+    </div>
+    <div class="br-deltas">${deltaChips}</div>
+    <div class="br-note">整批在批开始时的同一转发树/拓扑下连续执行，引擎单次加锁，中途不能穿插拔插、清表或重置；最终送达数、各线泛洪/单播计数与 MAC 表（首次/最近学址帧号、学习与命中次数）与同状态逐帧发送 ${b.requested} 次一致。帧历史仍只保留最近 ${b.history_limit} 帧（页面展示最近 60 帧），留存帧可展开路径与逐跳详情，事件中“计数后”为该一跳之后的链路累计计数。</div>
+  `;
 }
 
 function renderSelects(s) {
@@ -371,10 +436,20 @@ function applyFrameHighlight() {
 
 /* ---------------- 交互 ---------------- */
 
-function setBusy(busy) {
+function setBusy(busy, busyText) {
   state.busy = busy;
-  $("#btnSend").disabled = busy;
-  $("#btnSend").textContent = busy ? "发送中…" : "发送帧";
+  document.body.classList.toggle("busy", busy);
+  const btn = $("#btnSend");
+  btn.disabled = busy;
+  btn.textContent = busy ? (busyText || "发送中…") : sendButtonLabel();
+}
+
+function guardBusy(action) {
+  if (state.busy) {
+    toast(`批量发送进行中，本批完成后再${action}（整批连续执行、不穿插其他操作）`, true);
+    return true;
+  }
+  return false;
 }
 
 async function sendFrame() {
@@ -382,10 +457,25 @@ async function sendFrame() {
   const dst = $("#dstSel").value;
   if (!src || !dst) { toast("请选择源和目的主机", true); return; }
   if (src === dst) { toast("源主机与目的主机不能相同", true); return; }
+  const bc = readBatchCount();
+  if (!bc.ok) {
+    toast(bc.reason, true);
+    const input = $("#batchCount");
+    input.classList.add("invalid");
+    input.focus();
+    setTimeout(() => input.classList.remove("invalid"), 2000);
+    return;
+  }
+  if (bc.value === 1) return sendSingle(src, dst);
+  return sendBatch(src, dst, bc.value);
+}
+
+async function sendSingle(src, dst) {
   setBusy(true);
   try {
     const data = await api("/api/frames", { src, dst });
     state.snap = data.state;
+    state.lastBatch = null;
     state.activeFrameId = data.frame.id;
     state.expanded.add(data.frame.id);
     state.openTraces.add(data.frame.id);
@@ -405,7 +495,35 @@ async function sendFrame() {
   }
 }
 
+async function sendBatch(src, dst, count) {
+  setBusy(true, `批量发送中… ${count} 帧（按开始时拓扑连续执行）`);
+  try {
+    const data = await api("/api/frames/batch", { src, dst, count });
+    state.snap = data.state;
+    state.lastBatch = data.batch;
+    // 快照最新一条即本批最后一帧（snapshot 最新在前），默认展开它
+    const newest = data.state.frames && data.state.frames[0];
+    if (newest) {
+      state.activeFrameId = newest.id;
+      state.expanded.add(newest.id);
+      state.openTraces.add(newest.id);
+    }
+    renderAll();
+    toast(batchToastText(data.batch), data.batch.undelivered > 0 && data.batch.delivered === 0);
+    if (newest) {
+      const card = document.querySelector(`.frame-card[data-frame="${newest.id}"]`);
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  } catch (e) {
+    toast("批量发送失败：" + e.message, true);
+    await loadState();
+  } finally {
+    setBusy(false);
+  }
+}
+
 async function toggleLink(lid, up) {
+  if (guardBusy("拔插链路")) return;
   try {
     const body = up === undefined ? undefined : { up };
     const data = await api(`/api/links/${lid}/toggle`, body);
@@ -419,6 +537,7 @@ async function toggleLink(lid, up) {
 }
 
 async function macClear() {
+  if (guardBusy("清空 MAC 表")) return;
   if (!window.confirm("确定清空三台交换机的全部 MAC 表项？（可用于重新观察学习过程）")) return;
   try {
     const data = await api("/api/mac/clear", {});
@@ -429,6 +548,7 @@ async function macClear() {
 }
 
 async function macPrune() {
+  if (guardBusy("剪枝失效项")) return;
   try {
     const data = await api("/api/mac/prune", {});
     state.snap = data.state;
@@ -439,6 +559,7 @@ async function macPrune() {
 }
 
 async function resetDrill() {
+  if (guardBusy("重置演练")) return;
   if (!window.confirm("重置演练？所有链路恢复在线、MAC 表与帧计数清空。")) return;
   try {
     const data = await api("/api/reset", {});
@@ -446,6 +567,7 @@ async function resetDrill() {
     state.expanded.clear();
     state.openTraces.clear();
     state.activeFrameId = null;
+    state.lastBatch = null;
     renderAll();
     toast("演练已重置为初始状态");
   } catch (e) { toast("重置失败：" + e.message, true); }
@@ -453,6 +575,13 @@ async function resetDrill() {
 
 function bindEvents() {
   $("#btnSend").addEventListener("click", sendFrame);
+  $("#batchCount").addEventListener("input", () => {
+    $("#batchCount").classList.remove("invalid");
+    if (!state.busy) $("#btnSend").textContent = sendButtonLabel();
+  });
+  $("#batchCount").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); sendFrame(); }
+  });
   $("#srcSel").addEventListener("change", (e) => { state.selected.src = e.target.value; renderHostSelection(); });
   $("#dstSel").addEventListener("change", (e) => { state.selected.dst = e.target.value; renderHostSelection(); });
   $("#btnRefresh").addEventListener("click", () => loadState().then(() => toast("状态已刷新")));

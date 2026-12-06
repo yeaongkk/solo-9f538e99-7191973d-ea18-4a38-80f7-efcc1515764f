@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T04:38:47",
+  "generated_at": "2026-12-06T01:09:04",
   "base_url": "http://127.0.0.1:8000",
   "summary": {
     "checks_total": 54,
@@ -336,7 +336,7 @@
     {
       "tag": "learn",
       "seq": 1,
-      "id": "F0001-64179b",
+      "id": "F0001-6b133c",
       "src": "H1",
       "dst": "H3",
       "delivered": true,
@@ -351,7 +351,7 @@
     {
       "tag": "learn",
       "seq": 2,
-      "id": "F0002-2b741f",
+      "id": "F0002-98d826",
       "src": "H3",
       "dst": "H1",
       "delivered": true,
@@ -365,7 +365,7 @@
     {
       "tag": "learn",
       "seq": 3,
-      "id": "F0003-cf6551",
+      "id": "F0003-3a7f95",
       "src": "H3",
       "dst": "H5",
       "delivered": true,
@@ -380,7 +380,7 @@
     {
       "tag": "learn",
       "seq": 4,
-      "id": "F0004-c90436",
+      "id": "F0004-8fc1c1",
       "src": "H5",
       "dst": "H3",
       "delivered": true,
@@ -395,7 +395,7 @@
     {
       "tag": "unchanged",
       "seq": 5,
-      "id": "F0005-cba582",
+      "id": "F0005-81c010",
       "src": "H1",
       "dst": "H5",
       "delivered": true,
@@ -409,7 +409,7 @@
     {
       "tag": "unchanged-rev",
       "seq": 6,
-      "id": "F0006-67aad4",
+      "id": "F0006-458444",
       "src": "H5",
       "dst": "H1",
       "delivered": true,
@@ -423,7 +423,7 @@
     {
       "tag": "reroute-trap",
       "seq": 7,
-      "id": "F0007-4a2de0",
+      "id": "F0007-85e9c9",
       "src": "H5",
       "dst": "H3",
       "delivered": true,
@@ -438,7 +438,7 @@
     {
       "tag": "reroute-root",
       "seq": 8,
-      "id": "F0008-c98043",
+      "id": "F0008-983159",
       "src": "H1",
       "dst": "H3",
       "delivered": true,
@@ -453,7 +453,7 @@
     {
       "tag": "relearn",
       "seq": 9,
-      "id": "F0009-c36338",
+      "id": "F0009-b957d1",
       "src": "H3",
       "dst": "H5",
       "delivered": true,
@@ -467,7 +467,7 @@
     {
       "tag": "after-clear",
       "seq": 10,
-      "id": "F0010-7d20f2",
+      "id": "F0010-2d0b39",
       "src": "H2",
       "dst": "H6",
       "delivered": true,
@@ -482,7 +482,7 @@
     {
       "tag": "reconnect-first",
       "seq": 11,
-      "id": "F0011-0f84cc",
+      "id": "F0011-fef6e9",
       "src": "H3",
       "dst": "H5",
       "delivered": true,
@@ -497,7 +497,7 @@
     {
       "tag": "reconnect-relearn",
       "seq": 12,
-      "id": "F0012-acf5ef",
+      "id": "F0012-b6db2e",
       "src": "H5",
       "dst": "H3",
       "delivered": true,
@@ -512,7 +512,7 @@
     {
       "tag": "reconnect-unicast",
       "seq": 13,
-      "id": "F0013-abb4e5",
+      "id": "F0013-720b53",
       "src": "H1",
       "dst": "H3",
       "delivered": true,
